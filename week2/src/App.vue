@@ -1,20 +1,20 @@
 <script setup>
 import HelloWorld from './components/HelloWorld.vue'
-import TheWelcome from './components/TheWelcome.vue'
+import ShowProductsList from './components/ShowProductsList.vue'
 </script>
 
 <template>
-  <header>
-    <img alt="Vue logo" class="logo" src="./assets/logo.svg" width="125" height="125" />
-
-    <div class="wrapper">
-      <HelloWorld msg="You did it!" />
-    </div>
-  </header>
-
-  <main>
-    <TheWelcome />
-  </main>
+  <div class="bg-dark text-light min-vh-100">
+    <header class="container-fluid pt-5">
+      <img alt="Vue logo" class="logo" src="./assets/logo.svg" width="125" height="125" />
+      <div class="wrapper">
+        <HelloWorld msg="嗨～這是任務一" />
+      </div>
+    </header>
+    <main>
+      <ShowProductsList />
+    </main>
+  </div>
 </template>
 
 <style scoped>
