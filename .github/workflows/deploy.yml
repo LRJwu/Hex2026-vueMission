@@ -35,7 +35,15 @@ jobs:
         with:
           node-version: lts/*
           cache: 'npm'
-          cache-dependency-path: week2/package-lock.json #新增位置，指定 package-lock.json 的路徑
+          cache-dependency-path: | #新增位置，指定每週資料夾的 package-lock.json 的路徑
+            week1/package-lock.json
+            week2/package-lock.json
+      - name: Install dependencies (week1)
+        run: npm ci
+        working-directory: ./week1 #指定工作目錄為 week1
+      - name: Build
+        run: npm run build
+        working-directory: ./week1 #指定工作目錄為 week1
       - name: Install dependencies
         run: npm ci
         working-directory: ./week2 #指定工作目錄為 week2
@@ -45,7 +53,8 @@ jobs:
       - name: Assemble site #新增_site 資料夾，將 week2/dist 的內容複製到 _site/week2
         run: |
           rm -rf _site
-          mkdir -p _site/week2
+          mkdir -p _site/week1 _site/week2
+          cp -r week1/dist/. _site/week1/
           cp -r week2/dist/. _site/week2/
       - name: Setup Pages
         uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6
