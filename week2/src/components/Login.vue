@@ -29,6 +29,25 @@ const loginSubmit = async () => {
   }
 };
 /////end of 登入提交
+// 檢查 cookie 裡的 token：驗證通過就直接進產品畫面，沒有 token 或驗證失敗則留在登入畫面
+const checkLogin = async () => {
+  const token = document.cookie
+    .split('; ')
+    .find((row) => row.startsWith('hexToken='))
+    ?.split('=')[1];
+  if (!token) return;
+
+  axios.defaults.headers.common.Authorization = token;
+  try {
+    await axios.post(`${API_BASE}/api/user/check`);
+    isAuth.value = true;
+  } catch (error) {
+    console.error(`驗證失敗: ${error.response?.data?.message || error.message}`);
+  }
+};
+// onMounted(() => {
+  checkLogin();
+// });
 </script>
 <template>
   <template v-if="message">
