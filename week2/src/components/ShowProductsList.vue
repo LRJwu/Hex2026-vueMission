@@ -1,7 +1,6 @@
 <script setup>
 import { ref } from 'vue' // 產品資料格式
 import axios from 'axios'
-import savedToken from './Login.vue' // 引入token
 //API 設定
 const API_BASE= import .meta.env.VITE_API_BASE;
 const API_PATH= import .meta.env.VITE_API_PATH;
@@ -9,7 +8,7 @@ const message = ref(null);// 訊息提示
 
 const products = ref(null)
 const productDetail = ref(null)
-
+////// 取得產品資料
 const getProductsData = async () => {
   try {
     const response = await axios.get(`${API_BASE}/api/${API_PATH}/admin/products`);
@@ -18,9 +17,11 @@ const getProductsData = async () => {
   } catch (error) {
     console.error('取得產品資料失敗', error);
     console.log("取得商品錯誤", error.response?.data ?? error.message);
+    message=`"取得商品錯誤", ${error.response?.data ?? error.message}`;
   }
 }
-getProductsData();// 取得產品資料
+getProductsData();
+//////end of 取得產品資料
 </script>
 
 <template>
@@ -55,7 +56,7 @@ getProductsData();// 取得產品資料
             </tr>
           </tbody>
         </table>
-        <p>
+        <p v-if="products">
           目前有 <span>{{ products.length }}</span> 項產品
         </p>
       </div>
@@ -154,8 +155,4 @@ getProductsData();// 取得產品資料
 </template>
 
 <style scoped>
-.carousel-item img {
-  max-height: 250px;
-  object-fit: cover;
-}
 </style>
