@@ -16,8 +16,8 @@ const getProductsData = async () => {
     console.log(products.value);
   } catch (error) {
     console.error('取得產品資料失敗', error);
-    console.log("取得商品錯誤", error.response?.data ?? error.message);
-    message=`"取得商品錯誤", ${error.response?.data ?? error.message}`;
+    console.log("取得商品錯誤", error.response?.data?.message);
+    message.value=`"取得商品錯誤"`;
   }
 }
 getProductsData();
@@ -28,7 +28,7 @@ getProductsData();
   <div class="container">
     <div class="row py-3">
       <div class="col-lg-6">
-        <h2>產品列表</h2>
+        <h2>產品列表<span class="badge bg-danger p-2">{{ message }}</span></h2>
         <table class="table table-hover mt-4">
           <thead>
             <tr>
