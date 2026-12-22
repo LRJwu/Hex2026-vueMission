@@ -52,7 +52,7 @@ const checkLogin = async () => {
 <template>
   <template v-if="message">
     <div class="container">
-      <h4 class="text-center"><span class="badge bg-success p-2">{{ message }}</span></h4>
+      <h4 class="text-center"><span class="badge p-2" :class="{'bg-danger':!isAuth,'bg-success':isAuth}">{{ message }}</span></h4>
     </div>
   </template>
   <div v-if="!isAuth" class="container bg-dark text-light py-5">
