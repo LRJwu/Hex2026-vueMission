@@ -44,18 +44,25 @@ jobs:
       - name: Build
         run: npm run build
         working-directory: ./week1 #指定工作目錄為 week1
-      - name: Install dependencies
+      - name: Install dependencies (week2)
         run: npm ci
         working-directory: ./week2 #指定工作目錄為 week2
       - name: Build
         run: npm run build
         working-directory: ./week2 #指定工作目錄為 week2
+      - name: Install dependencies (week3)
+        run: npm ci
+        working-directory: ./week3 #指定工作目錄為 week3
+      - name: Build
+        run: npm run build
+        working-directory: ./week3 #指定工作目錄為 week3
       - name: Assemble site #新增_site 資料夾，將 week2/dist 的內容複製到 _site/week2
         run: |
           rm -rf _site
-          mkdir -p _site/week1 _site/week2
+          mkdir -p _site/week1 _site/week2 _site/week3
           cp -r week1/dist/. _site/week1/
           cp -r week2/dist/. _site/week2/
+          cp -r week3/dist/. _site/week3/
       - name: Setup Pages
         uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6
       - name: Upload artifact
