@@ -2,10 +2,27 @@
 import { ref } from 'vue' // 產品資料格式
 import axios from 'axios'
 //API 設定
-// const API_BASE= import .meta.env.VITE_API_BASE;
-// const API_PATH= import .meta.env.VITE_API_PATH;
-// const message = ref(null);// 訊息提示
-
+const API_BASE= import .meta.env.VITE_API_BASE;
+const API_PATH= import .meta.env.VITE_API_PATH;
+const message = ref(null);// 訊息提示
+const newProduct=ref({
+    "title": "[賣]動物園造型衣服3",
+    "category": "衣服2",
+    "origin_price": 100,
+    "price": 300,
+    "unit": "個",
+    "description": "Sit down please 名設計師設計",
+    "content": "這是內容",
+    "is_enabled": 1,
+    "imageUrl": "主圖網址",
+    "imagesUrl": [
+      "圖片網址一",
+      "圖片網址二",
+      "圖片網址三",
+      "圖片網址四",
+      "圖片網址五"
+    ]
+  })
 ////// 取得產品資料
 
 //////end of 取得產品資料
@@ -22,6 +39,7 @@ import axios from 'axios'
           name="pdName"
           id="pdName"
           placeholder=""
+          v-model="newProduct.title"
         />
         <label for="pdName">產品名稱</label>
       </div>
@@ -35,6 +53,7 @@ import axios from 'axios'
           name="pdCategory"
           id="pdCategory"
           placeholder=""
+          v-model="newProduct.category"
         />
         <label for="pdCategory">分類</label>
       </div>
@@ -48,6 +67,7 @@ import axios from 'axios'
           name="pdUnit"
           id="pdUnit"
           placeholder=""
+          v-model="newProduct.price"
         />
         <label for="pdUnit">單位</label>
       </div>
@@ -62,6 +82,7 @@ import axios from 'axios'
           name="pdImgUrl"
           id="pdImgUrl"
           placeholder="http://..."
+          v-model="newProduct.imageUrl"
         />
       </div>
     </div>
@@ -73,6 +94,7 @@ import axios from 'axios'
           name="pdOPrice"
           id="pdOPrice"
           placeholder=""
+          v-model="newProduct.origin_price"
         />
         <label for="pdOPrice">原價</label>
       </div>
@@ -86,6 +108,7 @@ import axios from 'axios'
           name="pdPrice"
           id="pdPrice"
           placeholder=""
+          v-model="newProduct.price"
         />
         <label for="pdPrice">售價</label>
       </div>
@@ -96,8 +119,11 @@ import axios from 'axios'
         <input
           class="form-check-input"
           type="checkbox"
-          id="flexSwitchCheckChecked"
+          id="pdEnabled"
           checked
+          true-value="1"
+          false-value="0"
+          v-model="newProduct.is_enabled"
         />
         <label class="form-check-label fs-5 p-1" for="pdEnabled">啟用</label>
       </div>
@@ -111,6 +137,7 @@ import axios from 'axios'
           id="pdDescription"
           placeholder=""
           style="height: 5em;"
+          v-model="newProduct.description"
         />
         <label for="pdDescription">描述</label>
       </div>
@@ -123,6 +150,7 @@ import axios from 'axios'
           id="pdContent"
           placeholder=""
           style="height: 5em;"
+          v-model="newProduct.content"
         />
         <label for="pdContent">內容資訊</label>
       </div>
@@ -137,6 +165,7 @@ import axios from 'axios'
           name="pdImgsUrl1"
           id="pdImgsUrl1"
           placeholder="http://..."
+          v-model="newProduct.imagesUrl[0]"
         />
       </div>
     </div>
@@ -150,6 +179,7 @@ import axios from 'axios'
           name="pdImgsUrl2"
           id="pdImgsUrl2"
           placeholder="http://..."
+          v-model="newProduct.imagesUrl[1]"
         />
       </div>
     </div>
@@ -163,6 +193,7 @@ import axios from 'axios'
           name="pdImgsUrl3"
           id="pdImgsUrl3"
           placeholder="http://..."
+          v-model="newProduct.imagesUrl[2]"
         />
       </div>
     </div>
@@ -176,6 +207,7 @@ import axios from 'axios'
           name="pdImgsUrl4"
           id="pdImgsUrl4"
           placeholder="http://..."
+          v-model="newProduct.imagesUrl[3]"
         />
       </div>
     </div>
@@ -189,6 +221,7 @@ import axios from 'axios'
           name="pdImgsUrl5"
           id="pdImgsUrl5"
           placeholder="http://..."
+          v-model="newProduct.imagesUrl[4]"
         />
       </div>
     </div>
