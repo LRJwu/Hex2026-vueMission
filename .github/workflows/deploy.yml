@@ -38,22 +38,23 @@ jobs:
           cache-dependency-path: | #新增位置，指定每週資料夾的 package-lock.json 的路徑
             week1/package-lock.json
             week2/package-lock.json
+            week3/package-lock.json
       - name: Install dependencies (week1)
         run: npm ci
         working-directory: ./week1 #指定工作目錄為 week1
-      - name: Build
+      - name: Build (week1)
         run: npm run build
         working-directory: ./week1 #指定工作目錄為 week1
       - name: Install dependencies (week2)
         run: npm ci
         working-directory: ./week2 #指定工作目錄為 week2
-      - name: Build
+      - name: Build (week2)
         run: npm run build
         working-directory: ./week2 #指定工作目錄為 week2
       - name: Install dependencies (week3)
         run: npm ci
         working-directory: ./week3 #指定工作目錄為 week3
-      - name: Build
+      - name: Build (week3)
         run: npm run build
         working-directory: ./week3 #指定工作目錄為 week3
       - name: Assemble site #新增_site 資料夾，將 week2/dist 的內容複製到 _site/week2
