@@ -1,12 +1,11 @@
 <script setup>
-import { ref } from 'vue' // 產品資料格式
+import { ref } from 'vue'
 import axios from 'axios'
-//API 設定
-const API_BASE= import .meta.env.VITE_API_BASE;
-const API_PATH= import .meta.env.VITE_API_PATH;
-const message = ref(null);// 訊息提示
-const newProduct=ref({
-    "title": "[賣]動物園造型衣服3",
+const API_BASE= import .meta.env.VITE_API_BASE;  //api路徑
+const API_PATH= import .meta.env.VITE_API_PATH;  //api金鑰
+const msg = ref(null);                           //訊息提示
+const newProduct=ref({                           //新產品資料
+    "title": `${Math.floor(Math.random() * 10)}[賣]動物園造型衣服`,
     "category": "衣服2",
     "origin_price": 100,
     "price": 300,
@@ -23,14 +22,26 @@ const newProduct=ref({
       "圖片網址五"
     ]
   })
-////// 取得產品資料
-
-//////end of 取得產品資料
+////// 新增api產品資料
+const apiPostProducts=async()=>{
+  msg.value = { text:'新增產品資料'};
+  try{
+    const res=await axios.post(`${API_BASE}/api/${API_PATH}/admin/product/`,{data:newProduct.value});
+    console.log(`新增產品資料`);
+    console.log(res.data)
+  }
+  catch(err){
+    console.log(`新增商品失敗：${err.response?.data?.message}`)
+    console.log(err)
+  }
+}
+//////end of 新增api產品資料
 </script>
 
 <template>
-  <h2>新增產品</h2>
-  <form id="createProductForm" class="row align-items-center g-3">
+  <form @submit.prevent="apiPostProducts" id="createProductForm" class="row align-items-center g-3">
+    <h2 class="col-10">新增產品</h2>
+    <div class="col-2"><button type="submit" class="btn btn-primary" > 新增 </button></div>
     <div class="col-md-6">
       <div class="form-floating">
         <input
@@ -121,11 +132,11 @@ const newProduct=ref({
           type="checkbox"
           id="pdEnabled"
           checked
-          true-value="1"
-          false-value="0"
+          :true-value="1"
+          :false-value="0"
           v-model="newProduct.is_enabled"
         />
-        <label class="form-check-label fs-5 p-1" for="pdEnabled">啟用</label>
+        <label class="form-check-label fs-5 p-1" for="pdEnabled">啟用{{ newProduct.is_enabled }}</label>
       </div>
     </div>
     
@@ -225,12 +236,6 @@ const newProduct=ref({
         />
       </div>
     </div>
-    <button
-      type="submit"
-      class="btn btn-primary"
-    >
-      新增
-    </button>
     
   </form>
   
