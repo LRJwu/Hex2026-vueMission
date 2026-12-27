@@ -18,7 +18,7 @@ const apiPostSignin = async () => {
       const expiredDate= new Date(expired).toUTCString();           //將時間更換成cookie要的格式
       document.cookie=`hexToken=${token};expires=${expiredDate};`;  //將token存入cookie，並設定過期時間
       axios.defaults.headers.common.Authorization=token;//之後的每個請求自動帶上(Authorization)身分驗證=token
-      isAuth=true;
+      isAuth.value=true;
     };
   }catch(err){
     msg.value={
@@ -34,25 +34,42 @@ const apiPostCheck = async()=>{
   const token = document.cookie//取得cookie的資料
                 .split(';').find((row)=>row.startsWith('hexToken='))?.split('=')[1];//從cookie資料內拆分到token的資料
     msg.value = { text:'登入中...'};
-  if(!token)return;//如果沒有找到cookie的token就跳出本函式
+  if(!token){ msg.value = null; return };//如果沒有找到cookie的token就跳出本函式
   axios.defaults.headers.common.Authorization=token;//之後的每個請求自動帶上(Authorization)身分驗證=token
   try{
     await axios.post(`${API_BASE}/api/user/check`);
     msg.value = { text:'歡迎回到會員中心'};
     isAuth.value=true;
-  }catch (error) {
-    console.error(`驗證失敗: ${error.response?.data?.message || error.message}`);
+  }catch (err) {
+    // console.error(`驗證失敗: ${err.response?.data?.message || err.message}`);
+    msg.value={
+      status: err.response?.status,         //抓狀態 400
+      text  : err.response?.statusText      //抓狀態文字
+            + err.response?.data?.message,  //抓錯誤訊息
+    }
   }
 };
 ////end of api檢查登入狀態
 //// api登出
 const apiPostLogout =async()=>{
   msg.value = { text:'登出中...'};
-
   try{
+    const res =await axios.post(`${API_BASE}/logout`);
+    if(res.data){
+      console.log(res.data)
+      msg.value = { text:'登出!'};
+      isAuth.value = false;
+      document.cookie = `hexToken=; max-age=0;`;         // 將 cookie裡的 token 清除
+      delete axios.defaults.headers.common.Authorization;//請除axios裡的Authorization裡的Token
+    }
 
   }catch(err){
-
+    console.log(err)
+    msg.value={
+      status: err.response?.status,         //抓狀態 400
+      text  : err.response?.statusText      //抓狀態文字
+            + err.response?.data?.message,  //抓錯誤訊息
+    }
   }
 };
 ///end of api登出
@@ -62,12 +79,9 @@ apiPostCheck();
   <div class="container px-5">
     <div class="row justify-content-end">
       <Alert :msgT="msg.status" :msg="msg.text" :css="msg.status" v-if="msg"/>
-      <button v-if="isAuth"
-        type="button"
-        class="btn btn-primary col-2 mx-3"
+      <button v-if="isAuth" type="button" class="btn btn-danger col-2 mx-3"
         @click="apiPostLogout"
-      >
-        登出
+      > 登出
       </button>
     </div>
     
