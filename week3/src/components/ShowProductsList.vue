@@ -1,15 +1,14 @@
 <script setup>
 import { ref } from 'vue' // 產品資料格式
-import axios from 'axios'
-//API 設定
+import axios, { create } from 'axios'
 const API_BASE= import .meta.env.VITE_API_BASE;
 const API_PATH= import .meta.env.VITE_API_PATH;
 const message = ref(null);// 訊息提示
 
 const products = ref(null)
 const productDetail = ref(null)
-////// 取得產品資料
-const getProductsData = async () => {
+////// 取得api產品資料
+const apiGetProducts = async () => {
   try {
     const response = await axios.get(`${API_BASE}/api/${API_PATH}/admin/products`);
     products.value = Object.values(response.data.products);// 將產品物件轉為陣列
@@ -20,49 +19,70 @@ const getProductsData = async () => {
     message.value=`"取得商品錯誤"`;
   }
 }
-getProductsData();
-//////end of 取得產品資料
+apiGetProducts();
+//////end of 取得api產品資料
+///// 刪除api產品資料
+const apiDelProduct = async(id)=>{
+  console.log(`刪除資料:${id}`);
+  try{
+    const res=await axios.delete(`${API_BASE}/api/${API_PATH}/admin/product/${id}`)
+    console.log(`已刪除：${id}`)
+    apiGetProducts();
+  }catch(err){
+    console.log(err)
+  }
+}
+///// end of 刪除api產品資料
 </script>
 
 <template>
-  <div class="container">
+  
     <div class="row py-3">
       <div class="col-lg-6">
-        <h2>產品列表<span class="badge bg-danger p-2">{{ message }}</span></h2>
-        <table class="table table-hover mt-4">
-          <thead>
-            <tr>
-              <th width="150">產品名稱</th>
-              <th width="120">原價</th>
-              <th width="120">售價</th>
-              <th width="150">是否啟用</th>
-              <th width="120">查看細節</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="pd in products" v-bind:key="pd.id">
-              <td width="150">{{ pd.title }}</td>
-              <td width="120"> {{ pd.origin_price }} </td>
-              <td width="120"> {{ pd.price }} </td>
-              <td width="150">
-                <span v-if="pd.is_enabled" class="text-success">啟用</span>
-                <span v-else class="text-danger">未啟用</span>
-              </td>
-              <td width="120">
-                <button v-on:click="productDetail = pd" type="button" class="btn btn-primary">
-                  查看細節
-                </button>
-              </td>
-            </tr>
-          </tbody>
-        </table>
+        <h2>產品列表<span class="badge bg-danger px-2">{{ message }}</span></h2>
         <p v-if="products">
           目前有 <span>{{ products.length }}</span> 項產品
         </p>
+        <div class="overflow-auto">
+          <table class="table table-hover align-middle">
+            <thead>
+              <tr>
+                <th width="150">產品名稱</th>
+                <th width="120">原價</th>
+                <th width="120">售價</th>
+                <th width="150">啟用</th>
+                <th width="120">查看細節</th>
+                <th width="120">刪除產品</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="pd in products" v-bind:key="pd.id">
+                <td>{{ pd.title }}</td>
+                <td>{{ pd.origin_price }}</td>
+                <td>{{ pd.price }}</td>
+                <td class="text-center">
+                  <span v-if="pd.is_enabled" class="text-success"><i class="bi bi-check-circle"></i></span>
+                  <span v-else class="text-danger"><i class="bi bi-x-circle-fill"></i></span>
+                </td>
+                <td>
+                  <button v-on:click="productDetail = pd" type="button" class="btn btn-info border btn-sm">
+                    查看
+                  </button>
+                </td>
+                <td width="120">
+                  <button type="button" class="btn btn-primary btn-sm"
+                  @click="apiDelProduct(pd.id)"
+                  > 刪除
+                  </button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
       </div>
       <div class="col-lg-6">
         <h2>單一產品細節</h2>
-        <template v-if="productDetail != null">
+        <template v-if="productDetail">
           {{ productDetail.id }}
           <div class="card mb-3">
             <template v-if="productDetail.imagesUrl.length > 0">
@@ -152,7 +172,7 @@ getProductsData();
         <p v-else class="text-secondary">請選擇一個商品查看</p>
       </div>
     </div>
-  </div>
+  
 </template>
 
 <style scoped>
