@@ -1,6 +1,7 @@
 <script setup>
 import { ref } from 'vue';
 import axios from 'axios';
+import CreateProducts from './CreateProducts.vue'
 import ShowProductsList from './ShowProductsList.vue';
 import Alert from './Alert.vue';
 const API_BASE = import .meta.env.VITE_API_BASE;       //API 設定
@@ -76,7 +77,7 @@ const apiPostLogout =async()=>{
 apiPostCheck();
 </script>
 <template>
-  <div class="container px-5">
+  <div class="container px-5 py-3">
     <div class="row justify-content-end">
       <Alert :msgT="msg.status" :msg="msg.text" :css="msg.status" v-if="msg"/>
       <button v-if="isAuth" type="button" class="btn btn-danger col-2 mx-3"
@@ -86,7 +87,30 @@ apiPostCheck();
     </div>
     
   </div>
-  <ShowProductsList v-if="isAuth"/>
+  <!-- 登入後要顯示： -->
+  <div class="container"  v-if="isAuth">
+    <div class="modal fade" id="creatPdModal" aria-hidden="true" aria-labelledby="creatPdModalLabel" tabindex="-1" >
+     <div class="modal-dialog modal-dialog-centered">
+       <div class="modal-content">
+         <div class="modal-header">
+           <h3 class="modal-title" id="creatPdModalLabel">
+             新增產品
+           </h3>
+           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" ></button>
+         </div>
+         <div class="modal-body">
+           <CreateProducts/>
+         </div>
+       </div>
+     </div>
+    </div>
+    <a class="btn btn-secondary" data-bs-toggle="modal" href="#creatPdModal" role="button" >新增產品</a >
+
+    <div class="row">
+      <div class="col"><ShowProductsList/></div>
+    </div>
+  </div>
+  <!-- 登入視窗： -->
   <div v-else class="container">
     <div class="p-5 bg-dark text-light rounded-1">
       <form @submit.prevent="apiPostSignin" class="row g-3 align-content-center">

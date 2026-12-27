@@ -40,8 +40,6 @@ const apiPostProducts=async()=>{
 
 <template>
   <form @submit.prevent="apiPostProducts" id="createProductForm" class="row align-items-center g-3">
-    <h2 class="col-10">新增產品</h2>
-    <div class="col-2"><button type="submit" class="btn btn-primary" > 新增 </button></div>
     <div class="col-md-6">
       <div class="form-floating">
         <input
@@ -136,7 +134,7 @@ const apiPostProducts=async()=>{
           :false-value="0"
           v-model="newProduct.is_enabled"
         />
-        <label class="form-check-label fs-5 p-1" for="pdEnabled">啟用{{ newProduct.is_enabled }}</label>
+        <label class="form-check-label fs-5 p-1" for="pdEnabled">啟用</label>
       </div>
     </div>
     
@@ -237,6 +235,7 @@ const apiPostProducts=async()=>{
       </div>
     </div>
     
+    <button type="submit" class="btn btn-primary" > 新增 </button>
   </form>
   
 </template>
