@@ -2,99 +2,105 @@
 import { ref } from 'vue';
 import axios from 'axios';
 import ShowProductsList from './ShowProductsList.vue';
-//API 設定
-const API_BASE= import .meta.env.VITE_API_BASE;
-const message = ref(null);// 訊息提示
-const isAuth = ref(false);// 是否已登入
-const formData = ref({ username: '', password: '' });// 登入表單資料
+import Alert from './Alert.vue';
+const API_BASE = import .meta.env.VITE_API_BASE;       //API 設定
+const msg      = ref(null);                            // 訊息提示
+const isAuth   = ref(false);                           // 是否已登入
+const formData = ref({ username: '', password: '' });  // 登入表單資料
 
-//////登入提交
-const loginSubmit = async () => {
-  try {
-    const response = await axios.post(`${API_BASE}/admin/signin`, formData.value);
-    if(response.data){
-      message.value = '登入成功！歡迎使用產品列表';
-      ////// 將 token 存入 cookie，並設定過期時間
-      const { token, expired } = response.data;
-      const expiredDate = new Date(expired).toUTCString();
-      document.cookie = `hexToken=${token}; path=/; expires=${expiredDate};`;
-      ////// --end of 將 token 存入 cookie，並設定過期時間
-      axios.defaults.headers.common.Authorization = token; // 之後的每個請求都會自動帶上 token
-      isAuth.value = true;
+////// api登入提交
+const apiPostSignin = async () => {
+  try{
+    const res = await axios.post(`${API_BASE}/admin/signin`,formData.value)
+    if(res.data){
+      msg.value = { text:res.data.message,m:'歡迎使用會員功能'};
+      const {token,expired} = res.data;                             //提取token和expired（過期時）
+      const expiredDate= new Date(expired).toUTCString();           //將時間更換成cookie要的格式
+      document.cookie=`hexToken=${token};expires=${expiredDate};`;  //將token存入cookie，並設定過期時間
+      axios.defaults.headers.common.Authorization=token;//之後的每個請求自動帶上(Authorization)身分驗證=token
+      isAuth=true;
     };
-  } catch (error) {
-    console.error('登入失敗', error.response.data);
-    message.value = `登入失敗:${error.response?.data?.message || error.message}`;
+  }catch(err){
+    msg.value={
+      status: err.response?.status,         //抓狀態 400
+      text  : err.response?.statusText      //抓狀態文字
+            + err.response?.data?.message,  //抓錯誤訊息
+    }
   }
-};
-/////end of 登入提交
-////// api登出
-const logoutSubmit = async () => {
-  try {
-    const response = await axios.post(`${API_BASE}/logout`);
-    if(response.data){
-      message.value = '登出成功！';
-      ////
-      document.cookie = `hexToken=""; path=/; expires="";`;// 將 cookie裡的 token 清除
-      axios.defaults.headers.common.Authorization = ""; // 之後的每個請求都會自動帶上 token
-      isAuth.value = true;
-    };
-  } catch (error) {
-    console.error('登出失敗', error.response.data);
-    message.value = `登出失敗:${error.response?.data?.message || error.message}`;
-  }
-};
-/////end of api登出
-// 檢查 cookie 裡的 token：驗證通過就直接進產品畫面，沒有 token 或驗證失敗則留在登入畫面
-const checkLogin = async () => {
-  const token = document.cookie
-    .split('; ')
-    .find((row) => row.startsWith('hexToken='))
-    ?.split('=')[1];
-  if (!token) return;
-
-  axios.defaults.headers.common.Authorization = token;
-  try {
+}
+/////end of api登入提交
+///// api檢查登入狀態
+const apiPostCheck = async()=>{
+  const token = document.cookie//取得cookie的資料
+                .split(';').find((row)=>row.startsWith('hexToken='))?.split('=')[1];//從cookie資料內拆分到token的資料
+    msg.value = { text:'登入中...'};
+  if(!token)return;//如果沒有找到cookie的token就跳出本函式
+  axios.defaults.headers.common.Authorization=token;//之後的每個請求自動帶上(Authorization)身分驗證=token
+  try{
     await axios.post(`${API_BASE}/api/user/check`);
-    isAuth.value = true;
-  } catch (error) {
+    msg.value = { text:'歡迎回到會員中心'};
+    isAuth.value=true;
+  }catch (error) {
     console.error(`驗證失敗: ${error.response?.data?.message || error.message}`);
   }
 };
-// onMounted(() => {
-  checkLogin();
-// });
+////end of api檢查登入狀態
+//// api登出
+const apiPostLogout =async()=>{
+  msg.value = { text:'登出中...'};
+
+  try{
+
+  }catch(err){
+
+  }
+};
+///end of api登出
+apiPostCheck();
 </script>
 <template>
-  <template v-if="message">
-    <div class="container">
-      <h4 class="text-center"><span class="badge p-2" :class="{'bg-danger':!isAuth,'bg-success':isAuth}">{{ message }}</span></h4>
+  <div class="container px-5">
+    <div class="row justify-content-end">
+      <Alert :msgT="msg.status" :msg="msg.text" :css="msg.status" v-if="msg"/>
+      <button v-if="isAuth"
+        type="button"
+        class="btn btn-primary col-2 mx-3"
+        @click="apiPostLogout"
+      >
+        登出
+      </button>
     </div>
-  </template>
-  <div v-if="!isAuth" class="container bg-dark text-light py-5">
-      <div class="row py-3 justify-content-center">
-        <div class="col-md-6">
-          <h2>登入頁面</h2>
-          <form id="login-form" @submit.prevent="loginSubmit">
-            <div class="mb-3">
-              <label for="email" class="form-label">Email</label>
-              <input type="email" class="form-control" id="email" placeholder="請輸入 Email" 
-              v-model="formData.username"
-              />
-            </div>
-            <div class="mb-3">
-              <label for="password" class="form-label">密碼</label>
-              <input
-               type="password" class="form-control" id="password" placeholder="請輸入密碼" 
-               v-model="formData.password"
-               />
-            </div>
-            <button type="submit" class="btn btn-primary">登入</button>
-          </form>
-        </div>
-      </div>
+    
   </div>
+  <ShowProductsList v-if="isAuth"/>
   <div v-else class="container">
-    <ShowProductsList/>
+    <div class="p-5 bg-dark text-light rounded-1">
+      <form @submit.prevent="apiPostSignin" class="row g-3 align-content-center">
+        <div class="form-floating">
+          <input
+          type="email"
+          class="form-control"
+          name="userEmail"
+          id="userEmail"
+          v-model="formData.username"
+          />
+          <label for="userEmail" class="form-label">帳號:</label>
+        </div>
+        <div class="form-floating">
+          <input
+          type="password"
+          class="form-control"
+          name="UserPassword"
+          id="UserPassword"
+          v-model="formData.password"
+          />
+          <label for="UserPassword" class="form-label">密碼:</label>
+        </div>
+        
+        <button type="submit" class="btn btn-primary" > 登入 </button>
+      </form>
+    </div>
+    
   </div>
+  
 </template>
