@@ -1,34 +1,33 @@
 <script setup>
 import { ref } from 'vue'
 import axios from 'axios'
+import ShowProductsList from './ShowProductsList.vue';
 const API_BASE= import .meta.env.VITE_API_BASE;  //api路徑
 const API_PATH= import .meta.env.VITE_API_PATH;  //api金鑰
 const msg = ref(null);                           //訊息提示
 const newProduct=ref({                           //新產品資料
-    "title": `${Math.floor(Math.random() * 10)}[賣]動物園造型衣服`,
-    "category": "衣服2",
-    "origin_price": 100,
-    "price": 300,
-    "unit": "個",
-    "description": "Sit down please 名設計師設計",
-    "content": "這是內容",
-    "is_enabled": 1,
-    "imageUrl": "主圖網址",
-    "imagesUrl": [
-      "圖片網址一",
-      "圖片網址二",
-      "圖片網址三",
-      "圖片網址四",
-      "圖片網址五"
-    ]
+    "title": ``,         //`${Math.floor(Math.random() * 10)}[賣]動物園造型衣服`,
+    "category": ``,      //`衣服2`,
+    "origin_price": ``,  //100,
+    "price": ``,         //300,
+    "unit": ``,          //`個`,
+    "description": ``,   //`Sit`down please 名設計師設計",
+    "content": ``,       //`這是內容`,
+    "is_enabled": ``,    //1,
+    "imageUrl": ``,      //`主圖網址`,
+    "imagesUrl": []      //[  `圖片網址一`, `圖片網址二`, `圖片網址三`, `圖片網址四`, `圖片網址五` ]
   })
 ////// 新增api產品資料
 const apiPostProducts=async()=>{
-  msg.value = { text:'新增產品資料'};
+  msg.value = { text:'新增中...'};
+  // console.log(`新增產品資料`);
   try{
     const res=await axios.post(`${API_BASE}/api/${API_PATH}/admin/product/`,{data:newProduct.value});
-    console.log(`新增產品資料`);
-    console.log(res.data)
+    if(res){
+      // console.log(res.data)
+      msg.value={"text":`已新增${newProduct.value.title}`,"btn":`再一筆`}
+      // return ShowProductsList;
+    }
   }
   catch(err){
     console.log(`新增商品失敗：${err.response?.data?.message}`)
@@ -40,46 +39,48 @@ const apiPostProducts=async()=>{
 
 <template>
   <form @submit.prevent="apiPostProducts" id="createProductForm" class="row align-items-center g-3">
-    <div class="col-md-6">
+    <div class="col-lg-6">
       <div class="form-floating">
         <input
           type="text"
           class="form-control"
           name="pdName"
           id="pdName"
-          placeholder=""
+          placeholder="產品名稱"
           v-model="newProduct.title"
         />
         <label for="pdName">產品名稱</label>
       </div>
     </div>
     
-    <div class="col-md-3 col-8">
-      <div class="form-floating">
-        <input
-          type="text"
-          class="form-control"
-          name="pdCategory"
-          id="pdCategory"
-          placeholder=""
-          v-model="newProduct.category"
-        />
-        <label for="pdCategory">分類</label>
-      </div>
-      
-    </div>
-    <div class="col-md-3 col-4">
+    <div class="col-lg-3 col-4">
       <div class="form-floating">
         <input
           type="text"
           class="form-control"
           name="pdUnit"
           id="pdUnit"
-          placeholder=""
-          v-model="newProduct.price"
+          placeholder="個"
+          v-model="newProduct.unit"
         />
         <label for="pdUnit">單位</label>
       </div>
+    </div>
+    <div class="col-lg-3 col-8">      
+      <div class="form-floating">
+        <select
+          class="form-select form-select-lg"
+          name="pdCategory"
+          id="pdCategory"
+          placeholder="產品分類"
+          v-model="newProduct.category"
+        >
+          <option value="陶盤">陶盤</option>
+          <option value="吊飾">吊飾</option>
+          <option value="冰箱貼">冰箱貼</option>
+        </select>
+        <label for="pdCategory">分類</label>
+      </div>      
     </div>
     
     <div class="col-12">
@@ -98,7 +99,7 @@ const apiPostProducts=async()=>{
     <div class="col-4">
       <div class="form-floating">
         <input
-          type="text"
+          type="number"
           class="form-control"
           name="pdOPrice"
           id="pdOPrice"
@@ -112,7 +113,7 @@ const apiPostProducts=async()=>{
     <div class="col-4">
       <div class="form-floating">
         <input
-          type="text"
+          type="number"
           class="form-control"
           name="pdPrice"
           id="pdPrice"
@@ -234,11 +235,14 @@ const apiPostProducts=async()=>{
         />
       </div>
     </div>
-    
-    <button type="submit" class="btn btn-primary" > 新增 </button>
+    <h6>{{ msg?.text }}</h6>
+    <button type="submit" class="btn btn-primary" > {{ msg?.btn}} 新增 </button>
   </form>
   
 </template>
 
 <style scoped>
+.input-group-text{
+  --bs-tertiary-bg:#FFC93C
+}
 </style>
