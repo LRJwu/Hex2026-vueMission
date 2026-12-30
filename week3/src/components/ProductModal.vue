@@ -7,6 +7,7 @@ import EditProduct from'./EditProducts.vue'
 const API_BASE=import .meta.env.VITE_API_BASE;
 const API_PATH=import .meta.env.VITE_API_PATH;
 const refCreatePd=ref()//取得子元件參照
+const refEditPd=ref()//取得子元件參照
 const pdModalRef=useTemplateRef('pdModal');  //以dom元素抓到modal,才能用bootstrap的方法
 let pdModal=null
 onMounted(()=>{
@@ -38,14 +39,15 @@ watch(()=>props.type,(newValue,oldValue)=>{
         mBtn.value=`新增`;
     }
     else if(props.type==='edit'){
-        mTitle.value=`編輯商品`;
+        mTitle.value=`編輯商品：${props.product.title}`;
+        mBtn.value=`存檔`;
     }
 });
 const handleSubmit = (p) => {
   if (props.type === 'del') {
     apiDelProduct(p)
   } else if (props.type === 'edit') {
-    // updateProduct()
+    refEditPd.value?.apiPutProduct()
   } else if (props.type === 'create') {
     refCreatePd.value?.apiPostProducts()
   }
@@ -82,10 +84,7 @@ const apiDelProduct = async(id)=>{
                     <h5 class="modal-title text-white" id="modalTitleId">
                         {{ mTitle }}
                     </h5>
-                    <button
-                        type="button"
-                        class="btn-close"
-                        aria-label="Close"
+                    <button type="button" class="btn-close" aria-label="Close"
                         @click="closeModal"
                     ></button>
                 </div>
@@ -96,7 +95,12 @@ const apiDelProduct = async(id)=>{
                             ref="refCreatePd"
                             @create-over="finish"
                         />
-                        <EditProduct v-if="type=='edit'"/>
+                        <EditProduct
+                            v-if="type=='edit'"
+                            :editPd="product"
+                            ref="refEditPd"
+                            @edit-over="finish"
+                        />
                     </div>
                     <p v-if="type=='del'">你確定要刪除<strong class="text-danger">{{ product.title }}</strong>這筆商品嗎？</p>
                 </div>
