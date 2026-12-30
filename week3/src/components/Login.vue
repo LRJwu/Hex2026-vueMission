@@ -1,8 +1,7 @@
 <script setup>
 import { ref } from 'vue';
 import axios from 'axios';
-import CreateProducts from './CreateProducts.vue'
-import ShowProductsList from './ShowProductsList.vue';
+import ProductsTable from './ProductsTable.vue'
 import Alert from './Alert.vue';
 const API_BASE = import .meta.env.VITE_API_BASE;       //API 設定
 const msg      = ref(null);                            // 訊息提示
@@ -89,26 +88,7 @@ apiPostCheck();
   </div>
   <!-- 登入後要顯示： -->
   <div class="container"  v-if="isAuth">
-    <div class="modal fade" id="creatPdModal" aria-hidden="true" aria-labelledby="creatPdModalLabel" tabindex="-1" >
-     <div class="modal-dialog modal-dialog-centered">
-       <div class="modal-content">
-         <div class="modal-header">
-           <h3 class="modal-title" id="creatPdModalLabel">
-             新增產品
-           </h3>
-           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" ></button>
-         </div>
-         <div class="modal-body">
-           <CreateProducts/>
-         </div>
-       </div>
-     </div>
-    </div>
-    <a class="btn btn-secondary" data-bs-toggle="modal" href="#creatPdModal" role="button" >新增產品</a >
-
-    <div class="row">
-      <div class="col"><ShowProductsList/></div>
-    </div>
+    <ProductsTable/>
   </div>
   <!-- 登入視窗： -->
   <div v-else class="container">
