@@ -17,6 +17,8 @@ const newProduct=ref({                           //新產品資料
     "imageUrl": ``,      //`主圖網址`,
     "imagesUrl": []      //[  `圖片網址一`, `圖片網址二`, `圖片網址三`, `圖片網址四`, `圖片網址五` ]
   })
+const emit = defineEmits(["createOver"]);//傳送回父元件，行動完成
+
 ////// 新增api產品資料
 const apiPostProducts=async()=>{
   msg.value = { text:'新增中...'};
@@ -26,7 +28,7 @@ const apiPostProducts=async()=>{
     if(res){
       // console.log(res.data)
       msg.value={"text":`已新增${newProduct.value.title}`,"btn":`再一筆`}
-      // return ShowProductsList;
+      emit("createOver");
     }
   }
   catch(err){
@@ -35,6 +37,9 @@ const apiPostProducts=async()=>{
   }
 }
 //////end of 新增api產品資料
+defineExpose({                           //讓父元素可以使用的函數方法
+  apiPostProducts
+})
 </script>
 
 <template>
@@ -236,7 +241,7 @@ const apiPostProducts=async()=>{
       </div>
     </div>
     <h6>{{ msg?.text }}</h6>
-    <button type="submit" class="btn btn-primary" > {{ msg?.btn}} 新增 </button>
+    <!-- <button type="submit" class="btn btn-primary" > {{ msg?.btn}} 新增 </button> -->
   </form>
   
 </template>

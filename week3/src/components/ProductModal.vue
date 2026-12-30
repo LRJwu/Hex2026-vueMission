@@ -6,7 +6,7 @@ import CreateProducts from './CreateProducts.vue'
 import EditProduct from'./EditProducts.vue'
 const API_BASE=import .meta.env.VITE_API_BASE;
 const API_PATH=import .meta.env.VITE_API_PATH;
-
+const refCreatePd=ref()//取得子元件參照
 const pdModalRef=useTemplateRef('pdModal');  //以dom元素抓到modal,才能用bootstrap的方法
 let pdModal=null
 onMounted(()=>{
@@ -47,8 +47,12 @@ const handleSubmit = (p) => {
   } else if (props.type === 'edit') {
     // updateProduct()
   } else if (props.type === 'create') {
-    // createProduct()
+    refCreatePd.value?.apiPostProducts()
   }
+}
+const finish=()=>{      //所有操作完成後，我要關掉modal然後刷新table
+    pdModal?.hide();
+    emit('modalOver');//告訴父元件我的modal動作結束了，可以在父元件處理apiGetProducts();
 }
 ///// 刪除api產品資料
 const apiDelProduct = async(id)=>{
@@ -62,8 +66,7 @@ const apiDelProduct = async(id)=>{
   }catch(err){
     console.log(err)
   }finally{
-    pdModal?.hide();
-    emit('modalOver');//告訴父元件我的modal動作結束了，可以在父元件處理apiGetProducts();
+    finish();
   }
 }
 ///// end of 刪除api產品資料
@@ -88,7 +91,11 @@ const apiDelProduct = async(id)=>{
                 </div>
                 <div class="modal-body">
                     <div class="container-fluid">
-                        <CreateProducts v-if="type=='create'"/>
+                        <CreateProducts
+                            v-if="type=='create'"
+                            ref="refCreatePd"
+                            @create-over="finish"
+                        />
                         <EditProduct v-if="type=='edit'"/>
                     </div>
                     <p v-if="type=='del'">你確定要刪除<strong class="text-danger">{{ product.title }}</strong>這筆商品嗎？</p>

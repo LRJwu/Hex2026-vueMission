@@ -7,7 +7,7 @@ const API_BASE=import .meta.env.VITE_API_BASE;
 const API_PATH=import .meta.env.VITE_API_PATH;
 const products=ref(null);
 const product=ref(null);
-const productModalRef=ref();//取得子元件參照
+const refProductModal=ref();//取得子元件參照
 const modalContent=ref({ });
 //// 呼叫子元件的modal
 const handleOpenModal=(type,product)=>{
@@ -15,7 +15,7 @@ const handleOpenModal=(type,product)=>{
         type,
         product:{...product}
     }
-    productModalRef.value.openModal();
+    refProductModal.value.openModal();
 }
 //// end 呼叫子元件的modal
 ////// 取得api產品資料
@@ -41,7 +41,7 @@ apiGetProducts();
          @click="handleOpenModal('create')">新增產品</a >
     </div>
     <ProductModal
-        ref="productModalRef"
+        ref="refProductModal"
         :type="modalContent.type" :product="modalContent.product"
         @modalOver="apiGetProducts"
     />
