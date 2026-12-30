@@ -2,10 +2,22 @@
 import {ref} from 'vue';
 import axios from 'axios';
 import ProductCard from './ProductCard.vue';
+import ProductModal from './ProductModal.vue';
 const API_BASE=import .meta.env.VITE_API_BASE;
 const API_PATH=import .meta.env.VITE_API_PATH;
 const products=ref(null);
 const product=ref(null);
+const productModalRef=ref();//取得子元件參照
+const modalContent=ref({ });
+//// 呼叫子元件的modal
+const handleOpenModal=(type,product)=>{
+    modalContent.value={
+        type,
+        product:{...product}
+    }
+    productModalRef.value.openModal();
+}
+//// end 呼叫子元件的modal
 ////// 取得api產品資料
 const apiGetProducts = async()=>{
     try{
@@ -24,6 +36,15 @@ apiGetProducts();
 ////// end of 取得api產品資料
 </script>
 <template>
+    <div class="container pb-3 text-end">
+        <a class="btn btn-secondary" href="#pdModal" role="button" 
+         @click="handleOpenModal('create')">新增產品</a >
+    </div>
+    <ProductModal
+        ref="productModalRef"
+        :type="modalContent.type" :product="modalContent.product"
+        @modalOver="apiGetProducts"
+    />
     <div class="container">
         <div class="row g-3">
             <div class="order-2" :class="product ? 'col-md-7':'col'">
@@ -58,11 +79,15 @@ apiGetProducts();
                                 <td>
                                     <div class="btn-group" role="group">
                                         <button type="button" class="btn btn-sm border btn-danger"
-                                            >刪除
+                                         href="#pdModal" role="button"
+                                         @click="handleOpenModal('del', pds)"
+                                         >刪除
                                         </button>
-                                        <!-- <button type="button" class="btn btn-sm border btn-success"
+                                        <button type="button" class="btn btn-sm border btn-success"
+                                        href="#pdModal" role="button"
+                                        @click="handleOpenModal('edit', pds)"
                                             >編輯
-                                        </button> -->
+                                        </button>
                                         <button type="button" class="btn btn-sm border btn-info"
                                             @click="product=pds"
                                             >查看
